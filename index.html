@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM Bot by Lokesh</title>
+<meta name="claude:search" content="Portfolio website for DM Bot, an Instagram and Facebook automation project with a phone control panel. Shows what it does, a comment-to-DM simulation you can try, screenshots of the panel with sample data, how reels are made, and how it is engineered. Raspberry, yellow and white. Also known as a project showcase or case study page.">
+<meta name="description" content="DM Bot answers Instagram comments with a DM, and is run from a control panel on a phone.">
+<link rel="icon" href="img/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0b17);--ink:light-dark(#260d1e,#fbeef6);--soft:light-dark(#fbe4f0,#34152a);--mut:light-dark(#6d4a60,#d3aec4);--line:light-dark(#ecc9dc,#57294a);--berry:#a92278;--deep:#7d1558;--sun:#ffd43b;--night:#260d1e;--link:light-dark(#a92278,#ff9fd3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Rethink Sans",system-ui,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}ol,ul{padding:0;list-style:none}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,54px);text-wrap:wrap}h2{font-size:clamp(32px,4.2vw,48px)}h3{font-size:20px;line-height:1.25}
+p{text-wrap:pretty}a{color:var(--link)}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) max(16px,calc((100vw - 1200px)/2),5vw)}
+.lead{max-width:60ch;margin-top:16px;color:var(--mut)}
+.berry{background:var(--berry);color:#fff}.berry a{color:#fff}.berry .lead{color:#ffe3f2}
+.soft{background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--sun);color:var(--night);font-weight:700;text-decoration:none}
+.berry .btn{color:var(--night)}.btn:hover{background:#ffe071}
+
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px 20px;padding:8px max(16px,calc((100vw - 1200px)/2),5vw);background:var(--deep);color:#fff}
+header a{color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header nav{display:flex;gap:20px;margin-left:auto;font-size:16px}header nav a:hover{text-decoration:underline}
+.name{gap:10px;font-weight:800;font-size:19px}
+
+#top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);padding-block:0;overflow:hidden}
+#top>div:first-child{padding-block:clamp(48px,8vw,112px);align-self:center}
+#top .btn{margin:28px 20px 0 0}
+#top p.lead{font-size:19px}
+.stage{position:relative;min-height:620px}
+.phone{border:9px solid var(--night);border-radius:38px;overflow:hidden;background:#f7f6f9;box-shadow:0 0 0 1px #0002}
+.stage .phone{position:absolute;width:56%;max-width:310px}
+.stage .back{right:0;top:150px;transform:rotate(5deg)}.stage .front{left:4%;top:56px;transform:rotate(-3deg)}
+.say{position:absolute;border-radius:20px;padding:12px 18px;color:var(--night);font-weight:700;line-height:1.3}
+.say small{display:block;font-weight:500;font-size:14px}
+.say.c{background:var(--sun);right:2%;top:54px;border-bottom-left-radius:4px;font-size:22px}
+.say.d{background:#fff;box-shadow:0 0 0 5px var(--berry);left:0;bottom:44px;border-bottom-left-radius:4px;width:min(270px,64%)}
+.say.d b{display:block;margin-top:10px;padding:9px;text-align:center;border-radius:10px;background:var(--berry);color:#fff}
+
+.try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.pane{border-radius:20px;background:var(--soft);padding:20px;display:flex;flex-direction:column;min-height:430px}
+.pane h3{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.feed{flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 0;height:290px;overflow-y:auto;overscroll-behavior:contain}
+.feed>*{flex:none;max-width:88%;padding:10px 14px;border-radius:16px;background:var(--bg);overflow-wrap:anywhere}
+.feed small{display:block;color:var(--mut);font-size:14px}.feed .me{align-self:flex-end;background:var(--berry);color:#fff}
+.feed .reply{margin-left:28px}.feed .note{max-width:none;background:none;color:var(--mut);padding:4px 0;font-size:15px}
+.feed button{display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-radius:10px;background:var(--sun);color:var(--night);font-weight:700}
+.feed button:disabled{opacity:.5;cursor:default}
+form{display:flex;gap:10px}form input{flex:1;min-height:48px;padding:0 14px;border:1px solid var(--mut);border-radius:12px;background:var(--bg);color:var(--ink);font-size:17px}
+label.f{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:500}label.f input{width:24px;height:24px;margin:0;accent-color:var(--berry)}
+.fine{font-size:15px;color:var(--mut);margin-top:16px;max-width:75ch}.berry .fine{color:#ffe3f2}
+
+.top{display:flex;align-items:end;gap:20px;flex-wrap:wrap}.top>div:first-child{flex:1 1 420px}
+.move{display:flex;gap:10px}.move button{width:48px;height:48px;border:0;border-radius:50%;background:var(--sun);color:var(--night);display:grid;place-items:center}
+.reel{display:flex;gap:28px;margin-top:36px;padding:4px max(16px,calc((100vw - 1200px)/2),5vw) 12px;margin-inline:calc(-1*max(16px,(100vw - 1200px)/2,5vw));overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(16px,calc((100vw - 1200px)/2),5vw);scrollbar-color:#fff8 transparent}
+.reel figure{flex:0 0 min(290px,76vw);scroll-snap-align:start}
+figcaption h3{margin-top:18px}figcaption p{margin-top:4px;font-size:16px}
+.zoom{display:block;width:100%;padding:0;color:inherit;text-align:left;cursor:zoom-in}
+button.phone{border:9px solid var(--night)}.phone img{width:100%}
+
+.wide{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.shot{border:0;border-radius:14px;overflow:hidden;background:none;box-shadow:0 0 0 1px var(--line)}
+.wide ul{margin-top:24px}.wide li{padding:14px 0;border-top:1px solid var(--line)}
+.wide li b{display:block}
+
+.make{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+.steps{margin-top:28px;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:0 0 22px 52px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--berry);color:#fff;font-weight:700;display:grid;place-items:center}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:16px;top:38px;bottom:4px;width:2px;background:var(--line)}
+.steps b{display:block;line-height:34px}
+.make figure p,.make figcaption{font-size:15px;color:var(--mut);margin-top:12px}
+
+.ask{display:grid;grid-template-columns:repeat(2,minmax(0,280px)) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center}
+.ask>div{order:3}.ask ul{margin-top:22px}.ask li{padding:12px 0;border-top:1px solid #fff5}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:36px}
+.flow li{background:var(--berry);color:#fff;border-radius:14px;padding:18px;font-size:16px;line-height:1.4;position:relative}
+.flow b{display:block;font-size:19px;margin-bottom:6px}
+.flow li:not(:last-child)::after{content:"";position:absolute;z-index:1;right:-15px;top:26px;width:18px;height:18px;background:var(--sun);clip-path:polygon(0 0,100% 50%,0 100%)}
+.hard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-top:52px}
+.hard p{margin-top:8px;color:var(--mut);font-size:16px}
+.facts{display:grid;grid-template-columns:auto auto 1fr;gap:20px clamp(28px,5vw,72px);margin-top:56px;padding-top:32px;border-top:1px solid var(--line)}
+.facts dt{color:var(--mut);font-size:16px}.facts dd{font-weight:800;font-size:44px;line-height:1.1;letter-spacing:-.02em}
+.facts .text{font-size:19px;font-weight:700;line-height:1.45;letter-spacing:0;margin-top:4px}
+
+footer{background:var(--deep);color:#fff;padding-block:48px}footer a{color:#fff}
+footer div{display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between}
+footer h2{font-size:32px}footer p{color:#ffd9ec;font-size:16px;margin-top:20px;max-width:75ch}
+
+dialog{border:0;padding:0;background:none;max-width:min(96vw,1200px);max-height:96dvh;overflow:auto}
+dialog::backdrop{background:#1d0b17e6}dialog img{border-radius:14px;margin:auto;max-height:86dvh;width:auto}
+dialog form{justify-content:center;padding:10px}
+
+@media(max-width:1000px){
+.make{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.make>div{grid-column:1/-1}
+.ask{grid-template-columns:repeat(2,minmax(0,1fr))}.ask>div{order:-1;grid-column:1/-1}
+.wide{grid-template-columns:minmax(0,1fr)}.hard{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow{grid-template-columns:minmax(0,1fr)}.flow li:not(:last-child)::after{right:auto;left:24px;top:auto;bottom:-15px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.flow li{padding:14px 18px}.flow b{margin:0}}
+@media(max-width:760px){
+#top{grid-template-columns:minmax(0,1fr);gap:0}#top>div:first-child{padding-bottom:8px}
+.stage{min-height:0;height:min(128vw,560px);max-width:460px;width:100%;margin:auto}.stage .front{top:36px;left:0}.stage .back{top:104px}.say.c{top:22px}.say.d{bottom:28px}
+.try{grid-template-columns:minmax(0,1fr)}.pane{min-height:0}
+header nav a:not(.k){display:none}
+.make{grid-template-columns:repeat(2,minmax(0,1fr))}.make figure:nth-of-type(2){order:1;grid-column:1/-1;width:min(270px,100%);margin:auto}
+.phone{border-width:6px;border-radius:26px}button.phone{border-width:6px}.reel .phone{border-width:8px;border-radius:34px}
+.hard{grid-template-columns:minmax(0,1fr);gap:26px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts>:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><a class="name" href="#top"><img src="img/icon.svg" width="34" height="34" alt="">DM Bot</a><nav aria-label="Sections"><a class="k" href="#try">Try it</a><a class="k" href="#screens">Screens</a><a href="#reels">Reels</a><a href="#build">How it's built</a></nav></header>
+<main>
+<section class="band berry" id="top"><div><h1>DM Bot answers Instagram comments with a DM</h1>
+<p class="lead">Someone comments a keyword on a reel. The bot replies, opens a DM, checks that they follow the page, and sends the link. The whole thing is run from a control panel on a phone.</p>
+<a class="btn" href="#try">Try the comment flow</a><p class="fine">A project by Lokesh. Live on Instagram and Facebook since December 2026.</p></div>
+<div class="stage"><div class="phone back"><img src="img/logs.webp" width="780" height="1688" alt="Logs screen: one line for each comment and button tap, marked Replied, Done or Waiting"></div><div class="phone front"><img src="img/home.webp" width="780" height="1688" alt="Home screen: the bot's status, a Pause button and the latest people with where each one is"></div>
+<div class="say c"><small>Comment</small>JOB</div><div class="say d"><small>DM, a few minutes later</small>Tap below to get the apply link<b>Send it</b></div></div></section>
+
+<section class="band" id="try"><h2>Comment a keyword and see what happens</h2><p class="lead">This page plays both sides of the conversation, with the same rules as the bot. Try JOB, RESUME or ROADMAP, then something that isn't a keyword.</p>
+<div class="try"><div class="pane"><h3>Comments on the reel</h3><div class="feed" id="comments" role="log" aria-label="Comments"></div><form id="say"><input id="comment" aria-label="Your comment" maxlength="80" autocomplete="off" value="JOB please"><button class="btn">Comment</button></form></div>
+<div class="pane"><h3>Your DMs</h3><div class="feed" id="dms" role="log" aria-label="Direct messages"></div><label class="f"><input type="checkbox" id="follow">I follow the page</label></div></div>
+<p class="fine">A simulation: nothing is sent to Instagram. The real bot waits five minutes before it answers a comment, which is skipped here.</p></section>
+
+<section class="band berry" id="screens"><div class="top"><div><h2>The control panel fits in a pocket</h2><p class="lead">It installs on a phone like an app. These are real screenshots, filled with sample people and sample numbers.</p></div><div class="move"><button id="prev" aria-label="Previous screens"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"/></svg></button><button id="next" aria-label="Next screens"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l7 7-7 7"/></svg></button></div></div>
+<div class="reel" id="reel" tabindex="0" role="group" aria-label="Screenshots of the panel">
+<figure><button class="zoom phone"><img src="img/home.webp" width="780" height="1688" alt="Home screen with status, Pause button and latest people"></button><figcaption><h3>Home</h3><p>Is the bot working, what needs fixing, and who came in. One button pauses every reply.</p></figcaption></figure>
+<figure><button class="zoom phone"><img src="img/rules.webp" width="780" height="1688" loading="lazy" alt="Rules screen listing the keywords ROADMAP and RESUME with the link each one sends"></button><figcaption><h3>Rules</h3><p>A keyword, the link it sends, and whether it works on every post or just one.</p></figcaption></figure>
+<figure><button class="zoom phone"><img src="img/logs.webp" width="780" height="1688" loading="lazy" alt="Logs screen with comments and button taps and how each one ended"></button><figcaption><h3>Logs</h3><p>One line per comment or tap, and how it ended. Failed ones can be tried again.</p></figcaption></figure>
+<figure><button class="zoom phone"><img src="img/person.webp" width="780" height="1688" loading="lazy" alt="Contact screen with what the person asked for and the conversation so far"></button><figcaption><h3>Contacts</h3><p>What each person asked for, whether they got it, and the conversation so far.</p></figcaption></figure>
+<figure><button class="zoom phone"><img src="img/reels.webp" width="780" height="1688" loading="lazy" alt="Analytics screen ranking reels by views with bars"></button><figcaption><h3>Reels ranked</h3><p>Every reel against the usual one, by views, saves, shares or follows from the bot.</p></figcaption></figure>
+</div></section>
+
+<section class="band soft"><div class="wide"><div><h2>It shows where people drop off</h2><p class="lead">Analytics follows each person from the first DM to the link, and says in plain words what to change.</p>
+<ul><li><b>Each DM text is measured</b>Several versions rotate, and the panel compares how often each one gets tapped.</li><li><b>Busiest hours</b>Comments by hour of the day show when to post.</li><li><b>A single reminder</b>People who never tapped the button are reminded once, under their comment.</li></ul></div>
+<figure><button class="zoom shot"><img src="img/analytics.webp" width="1920" height="1200" loading="lazy" alt="Automation analytics on a computer: people who got the DM, tapped, received the link and followed, with a chart per day"></button><figcaption class="fine">The panel on a computer. Sample numbers, not results.</figcaption></figure></div></section>
+
+<section class="band" id="reels"><div class="make"><div><h2>It also makes the reels</h2><p class="lead">The Create tab takes a job opening or a career tip and turns it into a posted video, without leaving the phone.</p>
+<ol class="steps"><li><b>About</b>Find a job, paste a link, or pick a topic.</li><li><b>Script</b>Gemini writes it for the chosen audience.</li><li><b>Voice</b>Text to speech, or your own recording.</li><li><b>Video</b>Claude designs the scenes. Chrome films them on GitHub.</li><li><b>Publish</b>Now or at a set time, on Instagram, Facebook or both.</li></ol></div>
+<figure><button class="zoom phone"><img src="img/create.webp" width="780" height="1688" loading="lazy" alt="Create screen at the video step, with four looks to choose from"></button><figcaption>Choosing the look</figcaption></figure>
+<figure><div class="phone"><video id="clip" src="img/sample-reel.mp4" poster="img/sample-reel.jpg" width="540" height="960" muted loop playsinline controls preload="metadata" aria-label="Sample reel for an invented data analyst job, without sound"></video></div><figcaption>A sample reel in the simple layout, for an invented job</figcaption></figure>
+<figure><button class="zoom phone"><img src="img/scheduled.webp" width="780" height="1688" loading="lazy" alt="Scheduled reels screen with three reels and their posting times"></button><figcaption>Waiting for their time</figcaption></figure></div></section>
+
+<section class="band berry"><div class="ask"><figure><button class="zoom phone"><img src="img/plan.webp" width="780" height="1688" loading="lazy" alt="Chat screen with a plan for three reels, each with a time, a place and a reason"></button></figure><figure><button class="zoom phone"><img src="img/autopilot.webp" width="780" height="1688" loading="lazy" alt="Autopilot settings: off, plan every day and ask first, or do everything by itself"></button></figure>
+<div><h2>Ask for next week's reels in one message</h2><p class="lead">Chat gives Claude the panel's own numbers. It reads them first, then proposes what to make, when and where to post it, and why.</p><ul><li>A plan without findings from the numbers is refused.</li><li>In Chat, nothing is made or moved until a button is tapped.</li><li>Autopilot can plan every day, and is off until it's switched on.</li></ul></div></div></section>
+
+<section class="band" id="build"><h2>Built to answer each comment once</h2><p class="lead">Meta can send the same event twice, servers restart, and people tap buttons repeatedly. Most of the engineering went into those moments.</p>
+<ol class="flow"><li><b>Webhook</b>Meta reports a comment, message or tap.</li><li><b>Signature check</b>Anything not signed by Meta is refused.</li><li><b>Queue</b>The event is stored in Postgres and Meta gets its answer at once.</li><li><b>Worker</b>Finds the rule, replies and sends the DM.</li><li><b>Delivery</b>Checks the follow, then sends the link.</li></ol>
+<div class="hard"><div><h3>Duplicates stop at the database</h3><p>Every event has a unique ID, and a comment can hold only one private reply. Both are database constraints, not just code.</p></div><div><h3>Restarts lose nothing</h3><p>Waiting comments live in the database, not in memory. Workers claim rows with SKIP LOCKED, so two never take the same one.</p></div><div><h3>One door for every link</h3><p>A single piece of code can send a link, and it checks the follow itself. If Instagram gives no clear answer, nothing goes out.</p></div>
+<div><h3>Replies don't sound copied</h3><p>Texts are drawn from a shuffled bag, so each one is used before any repeats.</p></div><div><h3>Strangers can't steer the AI</h3><p>Comments are written by anyone. Claude can only suggest, buttons take their details from the database, and Autopilot never sees comment text.</p></div><div><h3>Voice and pictures in step</h3><p>The voice file is listened to word by word, so captions change when the word is spoken.</p></div></div>
+<dl class="facts"><div><dd>340</dd><dt>automated tests passing</dt></div><div><dd>Free</dd><dt>hosting plans for app and database</dt></div><div><dt>Made with</dt><dd class="text">Python, FastAPI, Postgres on Supabase, Render, Meta Graph API, GitHub Actions, Claude, Gemini</dd></div></dl></section>
+</main>
+<footer class="band"><div><h2>Made by Lokesh</h2><a class="btn" style="color:var(--night)" href="https://github.com/Lokesh-DataScience" target="_blank" rel="noopener">Lokesh on GitHub</a></div><p>All screenshots use invented people, companies and numbers. DM Bot is an independent project, not affiliated with Meta, Instagram or Facebook.</p></footer>
+<dialog id="big" aria-label="Screenshot"><form method="dialog"><button class="btn">Close</button></form><img alt=""></dialog>
+<script>{
+const $=i=>document.getElementById(i);
+const RULES={job:'the apply link',resume:'the resume checklist',roadmap:'the AI roadmap'};
+const PUBLIC=['Sent you a DM 📩','Check your DMs 👀','Just messaged you 🙌',"It's in your inbox ✨"];
+const NUDGE=[['Follow me first, then tap below 👇',"I've followed"],['One step left: follow me, then tap.','Done'],['No follow yet. Follow me and tap again.','Check again']];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let bag=[];
+const draw=()=>{if(!bag.length)bag=[...PUBLIC].sort(()=>Math.random()-.5);return bag.pop()};
+const add=(box,cls,text,who)=>{const d=document.createElement('div');d.className=cls;if(who){const s=document.createElement('small');s.textContent=who;d.append(s)}d.append(text);box.append(d);box.scrollTop=box.scrollHeight;return d};
+const later=(f,ms)=>setTimeout(f,still?0:ms);
+const button=(d,label,f)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{b.disabled=true;add($('dms'),'me',label);later(f,500)};d.append(b);$('dms').scrollTop=1e6};
+const deliver=(key,n)=>{
+ if($('follow').checked){add($('dms'),'',`Here you go: example.com/${key}`,'yourpage');add($('dms'),'note','Delivered.');return}
+ if(n>=NUDGE.length){add($('dms'),'note','Three reminders to follow, so the bot stops here. A new comment starts again.');return}
+ button(add($('dms'),'',NUDGE[n][0],'yourpage'),NUDGE[n][1],()=>deliver(key,n+1));
+};
+const comment=text=>{
+ add($('comments'),'',text,'you');
+ const words=text.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}_\s]/gu,' ').split(/\s+/);
+ const key=Object.keys(RULES).find(k=>words.includes(k));
+ later(()=>{
+  if(!key){add($('comments'),'note','No keyword found, so the bot stays quiet.');return}
+  add($('comments'),'reply',draw(),'yourpage');
+  $('dms').querySelector('.empty')?.remove();
+  button(add($('dms'),'',`Tap below to get ${RULES[key]} 👇`,'yourpage'),'Send it',()=>deliver(key,0));
+ },600);
+};
+add($('comments'),'note','Comment JOB and get the link for this data analyst opening.');
+add($('dms'),'note empty','Empty until you comment a keyword.');
+$('say').onsubmit=e=>{e.preventDefault();const v=$('comment').value.trim();if(v){comment(v);$('comment').value=''}};
+const reel=$('reel'),go=d=>reel.scrollBy({left:d*(reel.firstElementChild.offsetWidth+28),behavior:still?'auto':'smooth'});
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+reel.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}};
+const big=$('big');
+for(const b of document.querySelectorAll('.zoom')){const i=b.firstElementChild;b.setAttribute('aria-label','Enlarge: '+i.alt);b.onclick=()=>{const t=big.querySelector('img');t.src=i.src;t.alt=i.alt;big.showModal()}}
+big.onclick=e=>{if(e.target===big)big.close()};
+if(!still)new IntersectionObserver((es)=>{for(const e of es)e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()},{threshold:.4}).observe($('clip'));
+}</script></body></html>
